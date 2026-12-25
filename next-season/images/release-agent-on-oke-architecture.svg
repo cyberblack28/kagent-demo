@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 1280 750" width="1280" height="750" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="rat rad" font-family="ui-sans-serif, system-ui, 'Segoe UI', 'Hiragino Sans', 'Noto Sans JP', sans-serif">
+  <title id="rat">リリース担当のエージェント on OKE の全体構成</title>
+  <desc id="rad">人は kagent の UI から release-agent に依頼し、変更する操作を承認または却下する。release-agent は Agent Substrate の Actor として動き、OCI Generative AI で推論する。kagent-tools のツールは 2 つに分かれ、調べるツール 6 個はそのまま動き、変更するツール 4 個は人が承認してから動く。kagent-tools は Kubernetes API を通じて Rollout を変更し、Argo Rollouts のコントローラーが安定版とカナリアの Pod の数を調整する。人は作業用 VM から curlbox を使い、色とステータスコードを実測する。手元のブラウザでは LoadBalancer を通してアプリの色を見る。</desc>
+  <defs>
+    <marker id="raN" markerWidth="9" markerHeight="9" refX="6" refY="4.5" orient="auto"><path d="M0,0 L8,4.5 L0,9 z" fill="#4b5563"/></marker>
+    <marker id="raP" markerWidth="9" markerHeight="9" refX="6" refY="4.5" orient="auto"><path d="M0,0 L8,4.5 L0,9 z" fill="#7c3aed"/></marker>
+    <marker id="raO" markerWidth="9" markerHeight="9" refX="6" refY="4.5" orient="auto"><path d="M0,0 L8,4.5 L0,9 z" fill="#ea580c"/></marker>
+  </defs>
+  <style>
+    .pnl{fill:#f6f7f9;stroke:#d7dbe0;} .box{fill:#ffffff;stroke:#9ca3af;stroke-width:1.2;} .boxP{fill:#ffffff;stroke:#7c3aed;stroke-width:1.8;}
+    .boxO{fill:#fff7ed;stroke:#ea580c;stroke-width:1.8;} .ns{fill:#ffffff;fill-opacity:.55;stroke:#9ca3af;stroke-width:1.2;stroke-dasharray:6 4;}
+    .t1{fill:#1a1d21;font-weight:700;} .t2{fill:#4b5563;} .mono{font-family:ui-monospace,'Cascadia Code',Consolas,monospace;}
+    .pur{fill:#7c3aed;font-weight:700;} .org{fill:#c2410c;font-weight:700;}
+    .lnN{stroke:#4b5563;stroke-width:1.8;fill:none;} .lnP{stroke:#7c3aed;stroke-width:1.8;fill:none;} .lnO{stroke:#ea580c;stroke-width:1.8;fill:none;}
+  </style>
+  <rect x="0" y="0" width="1280" height="750" fill="#ffffff"/>
+
+  <!-- human -->
+  <rect class="pnl" x="30" y="60" width="220" height="650" rx="10"/>
+  <text x="140" y="90" text-anchor="middle" font-size="15" class="t1">人</text>
+  <rect class="boxP" x="50" y="120" width="180" height="150" rx="6"/>
+  <text x="140" y="148" text-anchor="middle" font-size="14" class="pur">kagent の UI</text>
+  <text x="140" y="168" text-anchor="middle" font-size="11.5" class="t2">（ブラウザ）</text>
+  <text x="140" y="198" text-anchor="middle" font-size="12" class="t2">リリースを依頼する</text>
+  <text x="140" y="222" text-anchor="middle" font-size="12" class="org">引数を読んで、</text>
+  <text x="140" y="242" text-anchor="middle" font-size="12" class="org">承認か却下を決める</text>
+  <rect class="box" x="50" y="625" width="180" height="64" rx="6"/>
+  <text x="140" y="651" text-anchor="middle" font-size="14" class="t1">作業用 VM</text>
+  <text x="140" y="673" text-anchor="middle" font-size="11.5" class="t2">実測して、報告を確かめる</text>
+
+  <!-- cluster -->
+  <rect class="pnl" x="320" y="16" width="690" height="720" rx="12"/>
+  <text x="340" y="42" font-size="16" class="t1">OKE クラスタ（Kubernetes 1.37.1）</text>
+
+  <!-- ns kagent -->
+  <rect class="ns" x="340" y="56" width="650" height="246" rx="10"/>
+  <text x="354" y="78" font-size="12" class="t2 mono">ns: kagent</text>
+  <rect x="360" y="104" width="220" height="180" rx="6" fill="#7c3aed"/>
+  <text x="470" y="148" text-anchor="middle" font-size="16" fill="#ffffff" font-weight="700" class="mono">release-agent</text>
+  <text x="470" y="180" text-anchor="middle" font-size="12" fill="#ffffff">Agent Substrate の Actor</text>
+  <text x="470" y="200" text-anchor="middle" font-size="12" fill="#ffffff">（gVisor のサンドボックスの中）</text>
+  <text x="470" y="236" text-anchor="middle" font-size="11.5" fill="#ede9fe">変更するツールを呼ぶと、</text>
+  <text x="470" y="254" text-anchor="middle" font-size="11.5" fill="#ede9fe">承認されるまで止まる</text>
+
+  <rect class="boxP" x="690" y="104" width="280" height="180" rx="6"/>
+  <text x="830" y="127" text-anchor="middle" font-size="15" class="pur mono">kagent-tools</text>
+  <rect class="box" x="706" y="138" width="248" height="60" rx="5"/>
+  <text x="830" y="163" text-anchor="middle" font-size="13" class="t1">調べるツール（6 個）</text>
+  <text x="830" y="184" text-anchor="middle" font-size="11.5" class="t2">承認なしで動く</text>
+  <rect class="boxO" x="706" y="210" width="248" height="62" rx="5"/>
+  <text x="830" y="236" text-anchor="middle" font-size="13" class="org">変更するツール（4 個）</text>
+  <text x="830" y="257" text-anchor="middle" font-size="11.5" class="t2 mono">requireApproval: true</text>
+  <line class="lnP" x1="580" y1="168" x2="702" y2="168" marker-end="url(#raP)"/>
+  <text x="634" y="159" text-anchor="middle" font-size="11.5" class="pur">MCP</text>
+  <line class="lnO" x1="580" y1="241" x2="702" y2="241" marker-end="url(#raO)"/>
+  <text x="634" y="232" text-anchor="middle" font-size="11" class="org">承認されたら</text>
+
+  <!-- argo controller / k8s API -->
+  <rect class="box" x="690" y="344" width="280" height="76" rx="6"/>
+  <text x="830" y="374" text-anchor="middle" font-size="15" class="t1">Kubernetes API</text>
+  <text x="830" y="399" text-anchor="middle" font-size="11.5" class="t2">Rollout の作成、イメージの変更、昇格</text>
+  <line class="lnP" x1="830" y1="284" x2="830" y2="340" marker-end="url(#raP)"/>
+  <rect class="box" x="360" y="344" width="220" height="76" rx="6"/>
+  <text x="470" y="368" text-anchor="middle" font-size="15" class="t1">Argo Rollouts</text>
+  <text x="470" y="389" text-anchor="middle" font-size="11.5" class="t2">コントローラー</text>
+  <text x="470" y="409" text-anchor="middle" font-size="11" class="t2 mono">ns: argo-rollouts</text>
+  <line class="lnN" x1="580" y1="382" x2="686" y2="382" marker-end="url(#raN)"/>
+  <text x="632" y="373" text-anchor="middle" font-size="11" class="t2">監視する</text>
+
+  <!-- ns demo-app -->
+  <rect class="ns" x="340" y="468" width="650" height="250" rx="10"/>
+  <text x="354" y="490" font-size="12" class="t2 mono">ns: demo-app</text>
+  <text x="484" y="490" font-size="12" class="t2">Rollout <tspan class="mono">demo-rollout</tspan>（25% で停止中）</text>
+  <rect class="box" x="360" y="514" width="270" height="78" rx="6"/>
+  <text x="495" y="546" text-anchor="middle" font-size="14" class="t1">安定版 <tspan class="mono">yellow</tspan> × 3</text>
+  <text x="495" y="570" text-anchor="middle" font-size="11.5" class="t2">200 を返す</text>
+  <rect class="boxO" x="690" y="514" width="280" height="78" rx="6"/>
+  <text x="830" y="546" text-anchor="middle" font-size="14" class="org">カナリア <tspan class="mono">bad-red</tspan> × 1</text>
+  <text x="830" y="570" text-anchor="middle" font-size="11.5" class="t2">Pod は正常に見えるが、多くが 500</text>
+  <path class="lnN" d="M470 420 V510" marker-end="url(#raN)"/>
+  <path class="lnN" d="M470 446 H830 V510" marker-end="url(#raN)"/>
+  <text x="650" y="440" text-anchor="middle" font-size="11" class="t2">Pod の数を調整する</text>
+  <rect class="box" x="540" y="636" width="240" height="64" rx="6"/>
+  <text x="660" y="662" text-anchor="middle" font-size="14" class="t1 mono">curlbox</text>
+  <text x="660" y="684" text-anchor="middle" font-size="11.5" class="t2">100 回アクセスして、結果を数える</text>
+  <line class="lnN" x1="585" y1="636" x2="585" y2="596" marker-end="url(#raN)"/>
+  <line class="lnN" x1="735" y1="636" x2="735" y2="596" marker-end="url(#raN)"/>
+
+  <!-- OCI GenAI -->
+  <rect class="boxP" x="1040" y="104" width="215" height="110" rx="8"/>
+  <text x="1147" y="133" text-anchor="middle" font-size="15" class="pur">OCI Generative AI</text>
+  <text x="1147" y="160" text-anchor="middle" font-size="12" class="t1 mono">openai.gpt-oss-120b</text>
+  <text x="1147" y="186" text-anchor="middle" font-size="11" class="t2">OpenAI 互換の API</text>
+  <path class="lnP" d="M470 104 V84 H1147 V100" marker-end="url(#raP)"/>
+  <text x="700" y="77" text-anchor="middle" font-size="11" class="pur">推論</text>
+
+  <!-- human -> cluster -->
+  <line class="lnP" x1="230" y1="168" x2="356" y2="168" marker-end="url(#raP)"/>
+  <text x="285" y="159" text-anchor="middle" font-size="11" class="pur">依頼</text>
+  <line class="lnO" x1="230" y1="232" x2="356" y2="232" marker-end="url(#raO)"/>
+  <text x="285" y="223" text-anchor="middle" font-size="11" class="org">承認・却下</text>
+  <line class="lnN" x1="230" y1="668" x2="536" y2="668" marker-end="url(#raN)"/>
+  <text x="435" y="659" text-anchor="middle" font-size="11" class="t2">色とステータスコードを実測</text>
+
+  <rect class="box" x="50" y="521" width="180" height="64" rx="6"/>
+  <text x="140" y="547" text-anchor="middle" font-size="14" class="t1">ブラウザ</text>
+  <text x="140" y="569" text-anchor="middle" font-size="11.5" class="t2">アプリの色を見る</text>
+  <line class="lnN" x1="230" y1="553" x2="356" y2="553" marker-end="url(#raN)"/>
+  <text x="285" y="544" text-anchor="middle" font-size="10.5" class="t2">LoadBalancer</text>
+  <!-- legend -->
+  <rect class="pnl" x="1040" y="540" width="215" height="170" rx="10"/>
+  <text x="1056" y="566" font-size="13" class="t1">凡例</text>
+  <rect x="1056" y="580" width="26" height="18" rx="3" fill="#7c3aed"/>
+  <text x="1092" y="594" font-size="11.5" class="t2">今回作るエージェント</text>
+  <rect x="1056" y="610" width="26" height="18" rx="3" fill="#ffffff" stroke="#7c3aed" stroke-width="1.8"/>
+  <text x="1092" y="624" font-size="11.5" class="t2">環境構築編で用意したもの</text>
+  <rect x="1056" y="640" width="26" height="18" rx="3" fill="#ffffff" stroke="#9ca3af" stroke-width="1.2"/>
+  <text x="1092" y="654" font-size="11.5" class="t2">Argo Rollouts とアプリなど</text>
+  <rect x="1056" y="670" width="26" height="18" rx="3" fill="#fff7ed" stroke="#ea580c" stroke-width="1.8"/>
+  <text x="1092" y="684" font-size="11.5" class="t2">承認が要る操作、悪いリリース</text>
+</svg>

@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 1280 750" width="1280" height="750" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="osat osad" font-family="ui-sans-serif, system-ui, 'Segoe UI', 'Hiragino Sans', 'Noto Sans JP', sans-serif">
+  <title id="osat">OpenShell on OKE の全体構成</title>
+  <desc id="osad">作業用 VM の openshell CLI が port-forward と mTLS で OKE 上の OpenShell ゲートウェイにつなぐ。ゲートウェイが Sandbox リソースを作り、agent-sandbox-controller がワークロードの Pod、supervisor の Pod、NetworkPolicy、PVC を作る。OpenCode はワークロードの Pod で Landlock の制限を受けて動き、API キーは目印だけが見える。通信はすべて supervisor を通り、OCI Generative AI への通信だけが本物のキーに差し替えられて外に出る。そのほかの宛先はブロックされる。kagent 1.0 と Agent Substrate は必須ではないが、同じクラスタで一緒に動かすこともできる。OKE ならではの準備として、ワーカーノードに Calico（ポリシー専用）を入れて NetworkPolicy を効かせ、起動オプションで Landlock を有効にした。</desc>
+  <defs>
+    <marker id="osN" markerWidth="9" markerHeight="9" refX="6" refY="4.5" orient="auto"><path d="M0,0 L8,4.5 L0,9 z" fill="#4b5563"/></marker>
+    <marker id="osP" markerWidth="9" markerHeight="9" refX="6" refY="4.5" orient="auto"><path d="M0,0 L8,4.5 L0,9 z" fill="#7c3aed"/></marker>
+    <marker id="osR" markerWidth="9" markerHeight="9" refX="6" refY="4.5" orient="auto"><path d="M0,0 L8,4.5 L0,9 z" fill="#dc2626"/></marker>
+  </defs>
+  <style>
+    .pnl{fill:#f6f7f9;stroke:#d7dbe0;} .box{fill:#ffffff;stroke:#9ca3af;stroke-width:1.2;} .boxP{fill:#ffffff;stroke:#7c3aed;stroke-width:1.8;}
+    .boxO{fill:#fff7ed;stroke:#ea580c;stroke-width:1.8;} .boxG{fill:#f3f4f6;stroke:#9ca3af;stroke-width:1.2;stroke-dasharray:5 4;}
+    .t1{fill:#1a1d21;font-weight:700;} .t2{fill:#4b5563;} .mono{font-family:ui-monospace,'Cascadia Code',Consolas,monospace;}
+    .pur{fill:#7c3aed;font-weight:700;} .org{fill:#c2410c;font-weight:700;} .red{fill:#dc2626;font-weight:700;}
+    .lnN{stroke:#4b5563;stroke-width:1.8;fill:none;} .lnP{stroke:#7c3aed;stroke-width:1.8;fill:none;} .lnR{stroke:#dc2626;stroke-width:1.8;fill:none;stroke-dasharray:5 4;}
+  </style>
+  <rect x="0" y="0" width="1280" height="750" fill="#ffffff"/>
+
+  <!-- ===== 作業用 VM ===== -->
+  <rect class="pnl" x="30" y="70" width="220" height="160" rx="10"/>
+  <text x="140" y="98" text-anchor="middle" font-size="15" class="t1">作業用 VM</text>
+  <text x="140" y="118" text-anchor="middle" font-size="11" class="t2">Ubuntu 24.04（OKE と同じ VCN）</text>
+  <rect class="boxP" x="50" y="134" width="180" height="40" rx="6"/>
+  <text x="140" y="159" text-anchor="middle" font-size="13" class="pur mono">openshell CLI</text>
+  <rect class="box" x="50" y="182" width="180" height="34" rx="6"/>
+  <text x="140" y="204" text-anchor="middle" font-size="12" class="t1 mono">kubectl / helm</text>
+
+  <g transform="translate(40,0)">
+  <!-- ===== OKE クラスタ ===== -->
+  <rect class="pnl" x="280" y="20" width="680" height="710" rx="12"/>
+  <text x="300" y="48" font-size="16" class="t1">OKE クラスタ（Kubernetes 1.37.1、VCN ネイティブの Pod ネットワーク）</text>
+
+  <!-- gateway -->
+  <rect class="boxP" x="320" y="70" width="240" height="94" rx="6"/>
+  <text x="440" y="96" text-anchor="middle" font-size="15" class="pur">OpenShell ゲートウェイ</text>
+  <text x="440" y="118" text-anchor="middle" font-size="12" class="t2"><tspan class="mono">openshell-0</tspan>（StatefulSet）</text>
+  <text x="440" y="138" text-anchor="middle" font-size="11.5" class="t2">CLI の窓口・サンドボックスの管理</text>
+  <text x="440" y="155" text-anchor="middle" font-size="10.5" class="t2 mono">ns: openshell</text>
+
+  <!-- controller -->
+  <rect class="box" x="680" y="70" width="240" height="94" rx="6"/>
+  <text x="800" y="96" text-anchor="middle" font-size="13.5" class="t1 mono">agent-sandbox-controller</text>
+  <text x="800" y="118" text-anchor="middle" font-size="12" class="t2">Sandbox リソースを見て</text>
+  <text x="800" y="138" text-anchor="middle" font-size="12" class="t2">Pod や PVC を作る</text>
+  <text x="800" y="155" text-anchor="middle" font-size="10.5" class="t2 mono">ns: agent-sandbox-system</text>
+
+
+  <!-- sandbox frame -->
+  <rect x="320" y="206" width="620" height="230" rx="10" fill="#faf5ff" stroke="#7c3aed" stroke-width="1.4" stroke-dasharray="6 4"/>
+  <text x="336" y="227" font-size="12.5" class="pur">サンドボックス 1つ分（<tspan class="mono">Sandbox</tspan> リソース、ns: openshell）</text>
+
+  <!-- gateway / controller -> sandbox -->
+  <line class="lnP" x1="440" y1="164" x2="440" y2="202" marker-end="url(#osP)"/>
+  <text x="448" y="188" font-size="11" class="pur">Sandbox を作成</text>
+  <line class="lnN" x1="800" y1="164" x2="800" y2="202" marker-end="url(#osN)"/>
+  <text x="808" y="188" font-size="11" class="t2">Pod などを作成</text>
+
+  <!-- workload pod -->
+  <rect x="340" y="240" width="250" height="118" rx="6" fill="#7c3aed"/>
+  <text x="465" y="264" text-anchor="middle" font-size="14" fill="#ffffff" font-weight="700">ワークロードの Pod</text>
+  <text x="465" y="286" text-anchor="middle" font-size="12.5" fill="#ffffff" font-weight="700">OpenCode（uid 10001）</text>
+  <text x="465" y="308" text-anchor="middle" font-size="11.5" fill="#ffffff">Landlock で書き込める場所を制限</text>
+  <text x="465" y="328" text-anchor="middle" font-size="11.5" fill="#ffffff">API キーは「目印」だけが見える</text>
+  <text x="465" y="347" text-anchor="middle" font-size="10.5" fill="#ede9fe" class="mono">openshell:resolve:env:...</text>
+
+  <!-- supervisor pod -->
+  <rect class="boxP" x="650" y="240" width="270" height="118" rx="6"/>
+  <text x="785" y="264" text-anchor="middle" font-size="14" class="pur">supervisor の Pod</text>
+  <text x="785" y="286" text-anchor="middle" font-size="11.5" class="t2">すべての通信を中継（HTTPS も検査）</text>
+  <text x="785" y="308" text-anchor="middle" font-size="11.5" class="t2">許可した宛先・プログラムだけ外へ</text>
+  <text x="785" y="330" text-anchor="middle" font-size="11.5" class="t1">目印 → 本物の API キーに差し替え</text>
+
+  <!-- workload -> supervisor -->
+  <line class="lnP" x1="590" y1="299" x2="646" y2="299" marker-end="url(#osP)"/>
+  <text x="618" y="290" text-anchor="middle" font-size="10.5" class="pur">全通信</text>
+
+  <!-- NetworkPolicy / PVC -->
+  <rect class="box" x="340" y="372" width="250" height="50" rx="6"/>
+  <text x="465" y="393" text-anchor="middle" font-size="12.5" class="t1 mono">NetworkPolicy</text>
+  <text x="465" y="412" text-anchor="middle" font-size="11" class="t2">この組専用の通信ルール</text>
+  <rect class="box" x="650" y="372" width="270" height="50" rx="6"/>
+  <text x="785" y="393" text-anchor="middle" font-size="12.5" class="t1">PVC（50Gi）</text>
+  <text x="785" y="412" text-anchor="middle" font-size="11" class="t2">ワークスペース <tspan class="mono">/sandbox</tspan></text>
+
+  <!-- kagent / Substrate (optional) -->
+  <rect class="boxG" x="320" y="456" width="620" height="66" rx="8"/>
+  <text x="630" y="482" text-anchor="middle" font-size="14" class="t2" font-weight="700">（任意）kagent 1.0 / Agent Substrate</text>
+  <text x="630" y="505" text-anchor="middle" font-size="11.5" class="t2"><tspan class="mono">ns: kagent / ate-system</tspan>　なくても OpenShell は動く。入っていれば、同じクラスタで一緒に動く</text>
+
+  <!-- worker nodes -->
+  <rect class="box" x="320" y="540" width="620" height="170" rx="8"/>
+  <text x="630" y="564" text-anchor="middle" font-size="14" class="t1">ワーカーノード × 3（Oracle Linux 9.8 / UEK 8、カーネル 6.12、CRI-O）</text>
+  <rect class="boxO" x="340" y="580" width="280" height="112" rx="6"/>
+  <text x="480" y="606" text-anchor="middle" font-size="14" class="org">① Calico（ポリシー専用）</text>
+  <text x="480" y="630" text-anchor="middle" font-size="11.5" class="t2">CNI は VCN ネイティブのまま、</text>
+  <text x="480" y="650" text-anchor="middle" font-size="11.5" class="t2">NetworkPolicy を効かせる</text>
+  <text x="480" y="672" text-anchor="middle" font-size="10.5" class="t2 mono">DaemonSet calico-node</text>
+  <rect class="boxO" x="640" y="580" width="280" height="112" rx="6"/>
+  <text x="780" y="606" text-anchor="middle" font-size="14" class="org">② Landlock を有効化</text>
+  <text x="780" y="630" text-anchor="middle" font-size="11.5" class="t2">カーネルの起動オプション</text>
+  <text x="780" y="650" text-anchor="middle" font-size="11.5" class="t2"><tspan class="mono">lsm=</tspan> に landlock を追加</text>
+  <text x="780" y="672" text-anchor="middle" font-size="10.5" class="t2">（grubby で設定して再起動）</text>
+
+
+  <!-- ===== external ===== -->
+  <rect class="boxP" x="1005" y="240" width="215" height="118" rx="8"/>
+  <text x="1112" y="266" text-anchor="middle" font-size="15" class="pur">OCI Generative AI</text>
+  <text x="1112" y="290" text-anchor="middle" font-size="12" class="t1 mono">openai.gpt-oss-120b</text>
+  <text x="1112" y="314" text-anchor="middle" font-size="10" class="t2 mono">inference.generativeai.</text>
+  <text x="1112" y="330" text-anchor="middle" font-size="10" class="t2 mono">&lt;region&gt;.oci.oraclecloud.com</text>
+  <text x="1112" y="348" text-anchor="middle" font-size="10.5" class="t2">OpenAI 互換の API</text>
+
+  <rect class="box" x="1005" y="384" width="215" height="54" rx="8"/>
+  <text x="1112" y="407" text-anchor="middle" font-size="13" class="t1">そのほかの宛先</text>
+  <text x="1112" y="427" text-anchor="middle" font-size="11" class="t2">example.com、models.dev など</text>
+
+  <!-- supervisor -> GenAI -->
+  <line class="lnP" x1="920" y1="299" x2="1001" y2="299" marker-end="url(#osP)"/>
+  <text x="980" y="290" text-anchor="middle" font-size="10" class="pur">本物のキー</text>
+  <!-- supervisor -> other (blocked) -->
+  <path class="lnR" d="M920 345 H930 V411 H1001" marker-end="url(#osR)"/>
+  <text x="972" y="418" text-anchor="middle" font-size="18" class="red">✕</text>
+  <text x="972" y="400" text-anchor="middle" font-size="10.5" class="red">ブロック</text>
+
+  </g>
+
+  <!-- VM -> gateway -->
+  <line class="lnP" x1="230" y1="150" x2="356" y2="150" marker-end="url(#osP)"/>
+  <text x="285" y="140" text-anchor="middle" font-size="10.5" class="pur">port-forward</text>
+  <text x="285" y="167" text-anchor="middle" font-size="10.5" class="pur">（mTLS）</text>
+
+  <!-- ===== legend ===== -->
+  <rect class="pnl" x="30" y="540" width="220" height="170" rx="10"/>
+  <text x="46" y="566" font-size="13" class="t1">凡例</text>
+  <rect x="46" y="580" width="26" height="18" rx="3" fill="#7c3aed"/>
+  <text x="82" y="594" font-size="11.5" class="t2">エージェントが動く場所</text>
+  <rect x="46" y="610" width="26" height="18" rx="3" fill="#ffffff" stroke="#7c3aed" stroke-width="1.8"/>
+  <text x="82" y="624" font-size="11.5" class="t2">OpenShell の部品・接続先</text>
+  <rect x="46" y="640" width="26" height="18" rx="3" fill="#fff7ed" stroke="#ea580c" stroke-width="1.8"/>
+  <text x="82" y="654" font-size="11.5" class="t2">OKE で足した準備（①②）</text>
+  <rect x="46" y="670" width="26" height="18" rx="3" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="82" y="684" font-size="11.5" class="t2">任意（なくても動く）</text>
+</svg>
